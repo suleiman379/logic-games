@@ -345,8 +345,12 @@ function fitZoomForDevice(game){
   const{wrap,board}=els;
   const bw=board.offsetWidth||board.scrollWidth,bh=board.offsetHeight||board.scrollHeight;
   if(!bw||!bh)return 1;
-  const fit=Math.min((wrap.clientWidth-24)/bw,(wrap.clientHeight-24)/bh,1.25);
-  return clamp(+fit.toFixed(2),.5,2.5);
+  const isPhone=window.innerWidth<=600;
+  const pad=game==='sudoku'?8:16;
+  const maxZ=game==='sudoku'?1.35:(game==='mines'&&isPhone?1.0:1.25);
+  const minZ=game==='mines'&&isPhone?0.22:0.35;
+  const fit=Math.min((wrap.clientWidth-pad)/bw,(wrap.clientHeight-pad)/bh,maxZ);
+  return clamp(+fit.toFixed(2),minZ,2.5);
 }
 function applyTransform(game){
   const els=getGameEls(game);if(!els)return;
@@ -373,7 +377,7 @@ function centerBoard(game,autoFit=false){
 }
 function setZoom(game,val,ax,ay){
   const els=getGameEls(game);if(!els)return;
-  const prev=cfg.zoom[game]||1,next=clamp(+val,.5,3.0);
+  const minZoom=(game==='mines'&&window.innerWidth<=600)?0.22:0.35;const prev=cfg.zoom[game]||1,next=clamp(+val,minZoom,3.0);
   const{wrap}=els;
   const x=ax!=null?ax:wrap.clientWidth/2,y=ay!=null?ay:wrap.clientHeight/2;
   const p=pan[game]||(pan[game]={x:0,y:0}),r=next/prev;
@@ -420,24 +424,53 @@ function setupWrapGestures(wrap){
   wrap.addEventListener('click',e=>{if(suppressClickOnce){e.preventDefault();e.stopPropagation()}},true);
 
   const touchDist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  let multiTouchActive=false,multiTouchBlockUntil=0;
   wrap.addEventListener('touchstart',e=>{
-    if(e.touches.length===2){
-      e.preventDefault();
+    if(e.touches.length>=2){
+      e.preventDefault();e.stopPropagation();
+      multiTouchActive=true;multiTouchBlockUntil=Date.now()+420;
+      if(typeof mClearHold==='function')mClearHold();
       const r=wrap.getBoundingClientRect();
       pinchDist=Math.max(10,touchDist(e.touches));
       pinchMidX=(e.touches[0].clientX+e.touches[1].clientX)/2-r.left;
       pinchMidY=(e.touches[0].clientY+e.touches[1].clientY)/2-r.top;
+      wrap.classList.add('pan-active');
     }
-  },{passive:false});
+  },{passive:false,capture:true});
   wrap.addEventListener('touchmove',e=>{
-    if(e.touches.length===2){
-      e.preventDefault();
+    if(e.touches.length>=2){
+      e.preventDefault();e.stopPropagation();
+      multiTouchActive=true;multiTouchBlockUntil=Date.now()+420;
+      if(typeof mClearHold==='function')mClearHold();
+      const r=wrap.getBoundingClientRect();
+      const nx=(e.touches[0].clientX+e.touches[1].clientX)/2-r.left;
+      const ny=(e.touches[0].clientY+e.touches[1].clientY)/2-r.top;
+      const dx=nx-pinchMidX,dy=ny-pinchMidY;
+      const p=pan[game]||(pan[game]={x:0,y:0});
+      p.x+=dx;p.y+=dy;
       const d=Math.max(10,touchDist(e.touches));
-      const ratio=d/pinchDist;pinchDist=d;
-      setZoom(game,(cfg.zoom[game]||1)*ratio,pinchMidX,pinchMidY);
+      const ratio=d/Math.max(10,pinchDist);
+      pinchDist=d;pinchMidX=nx;pinchMidY=ny;
+      setZoom(game,(cfg.zoom[game]||1)*ratio,nx,ny);
     }
-  },{passive:false});
-  wrap.addEventListener('touchend',e=>{if(e.touches.length<2)pinchDist=0});
+  },{passive:false,capture:true});
+  wrap.addEventListener('touchend',e=>{
+    if(e.touches.length<2){
+      pinchDist=0;
+      if(multiTouchActive){multiTouchActive=false;multiTouchBlockUntil=Date.now()+320;wrap.classList.remove('pan-active')}
+    }
+  },{capture:true});
+  wrap.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='touch'&&(multiTouchActive||Date.now()<multiTouchBlockUntil)){
+      e.stopPropagation();
+      if(typeof mClearHold==='function')mClearHold();
+    }
+  },true);
+  wrap.addEventListener('pointerup',e=>{
+    if(e.pointerType==='touch'&&(multiTouchActive||Date.now()<multiTouchBlockUntil)){
+      e.preventDefault();e.stopPropagation();
+    }
+  },true);
 
   wrap.addEventListener('wheel',e=>{
     e.preventDefault();
@@ -457,7 +490,7 @@ const show=id=>{
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sfx.click();const g=b.dataset.go;if(g==='mines'&&!M)mNew('b');if(g==='sudoku'&&!SD)sNew('e');if(g==='checkers'&&!CK)cNew(cLv,cSize);show(g)});
 const mark=(el,k)=>[...el.children].forEach(b=>b.classList.toggle('on',b.dataset.k==k));
 const lv=(el,list,fn)=>{el.innerHTML=list.map(([k,t])=>`<button type="button" data-k="${k}">${t}</button>`).join('');el.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;sfx.click();fn(b.dataset.k)}};
-lv($('#mLv'),[['b','Новачок'],['i','Любитель'],['x','Експерт'],['p','Про']],k=>{if(k==='p'){openMProPanel();if(!MG.p)mNew('p');else{M=MG.p;mEnd()}return}$('#mProPanel').hidden=true;MG[k]?(M=MG[k],mEnd()):mNew(k)});
+lv($('#mLv'),[['b','Новачок'],['i','Любитель'],['x','Експерт'],['p','Про']],k=>{if(k==='p'){openMProPanel();if(!MG.p)mNew('p');else{M=MG.p;mEnd();requestAnimationFrame(()=>centerBoard('mines',true))}return}$('#mProPanel').hidden=true;MG[k]?(M=MG[k],mEnd(),requestAnimationFrame(()=>centerBoard('mines',true))):mNew(k)});
 lv($('#sLv'),[['e','Легко'],['m','Середньо'],['h','Важко']],k=>SG[k]?(SD=SG[k],sEnd()):sNew(k));
 lv($('#cLv'),[['1','Рівень 1'],['2','Рівень 2'],['3','Рівень 3'],['4','Рівень 4']],k=>{cLv=+k;cNew(cLv,cSize)});
 
@@ -499,7 +532,16 @@ function drawMinesCanvas(){
     ctx.fillStyle=s===1?(M.mi[i]?'#dc2626':cOpen):cClosed;
     ctx.fillRect(x+1,y+1,cell-2,cell-2);
     if(s===1){if(M.mi[i]){ctx.fillStyle='#fff';ctx.fillText('💣',x+cell/2,y+cell/2+1)}else{const n=cnt(i);if(n){ctx.fillStyle=cfg.theme==='white'?'#1d4ed8':`hsl(${H[n-1]} 85% 65%)`;ctx.fillText(String(n),x+cell/2,y+cell/2+1)}}}
-    else if(s===2){ctx.fillStyle=cfg.theme==='white'?'#b45309':'#fbbf24';ctx.fillText('⚑',x+cell/2,y+cell/2+1)}
+    else if(s===2){
+      const px=x+cell*.24,py=y+cell*.18,ph=cell*.64;
+      ctx.fillStyle=cFg;ctx.fillRect(px,py,Math.max(2,cell*.07),ph);
+      ctx.fillStyle='#ef4444';ctx.beginPath();
+      ctx.moveTo(px+cell*.07,py+ph*.04);
+      ctx.lineTo(px+cell*.68,py+ph*.22);
+      ctx.lineTo(px+cell*.68,py+ph*.56);
+      ctx.lineTo(px+cell*.07,py+ph*.72);
+      ctx.closePath();ctx.fill();
+    }
     else{ctx.strokeStyle=cFg;ctx.globalAlpha=.14;ctx.strokeRect(x+1.5,y+1.5,cell-3,cell-3);ctx.globalAlpha=1}
   }
 }
@@ -508,7 +550,7 @@ function mDraw(){
   mCanvasMode=(M.c*M.r)>=900;
   if(mCanvasMode){B.hidden=true;cv.hidden=false;drawMinesCanvas()}
   else{cv.hidden=true;B.hidden=false;B.style.gridTemplateColumns=`repeat(${M.c},var(--cell))`;
-    B.innerHTML=M.st.map((s,i)=>{let t='',k='c',st='';if(s==1){k='o';if(M.mi[i]){t='💣';k='o mine'}else{const n=cnt(i);if(n){t=n;st=`color:${cfg.theme==='white'?'#1d4ed8':`hsl(${H[n-1]} 85% 65%)`}`}}}else if(s==2)t=M.go&&!M.mi[i]?'✕':'⚑';return`<div data-i="${i}" class="${k}" style="${st}">${t}</div>`}).join('')}
+    B.innerHTML=M.st.map((s,i)=>{let t='',k='c',st='';if(s==1){k='o';if(M.mi[i]){t='💣';k='o mine'}else{const n=cnt(i);if(n){t=n;st=`color:${cfg.theme==='white'?'#1d4ed8':`hsl(${H[n-1]} 85% 65%)`}`}}}else if(s==2)t=(M.go&&!M.mi[i])?'✕':'<span class="m-flag" aria-hidden="true"></span>';return`<div data-i="${i}" class="${k}" style="${st}">${t}</div>`}).join('')}
   $('#mInfo').textContent=M.w?`Перемога! ${fmtTime(M.elapsed||0)}`:M.go?`Поразка ${fmtTime(M.elapsed||0)}`:`Міни: ${M.n-M.st.filter(s=>s==2).length} · ${fmtTime(M.elapsed||0)}`;
   const modeLabel=$('#mMode span');if(modeLabel)modeLabel.textContent=cfg.fm?'Прапор':'Клік';
   mark($('#mLv'),M.lv);
@@ -517,7 +559,7 @@ function mDraw(){
 let mHoldTimer=null,mHoldIdx=-1,mHoldTriggered=false,mHoldStartX=0,mHoldStartY=0;
 function mClearHold(){clearTimeout(mHoldTimer);mHoldTimer=null;mHoldIdx=-1}
 $('#mBoard').addEventListener('pointerdown',e=>{
-  if(!allowedPointer(e))return;
+  if(!allowedPointer(e)||(e.pointerType==='touch'&&!e.isPrimary))return;
   const t=e.target.closest('[data-i]');if(!t||!M||M.go||M.w)return;
   const idx=+t.dataset.i;
   if(e.button===2){
@@ -806,6 +848,7 @@ window.addEventListener('keydown',e=>{
 
 // Про версію (від v20)
 const CHANGELOG=[
+  {ver:'v3.8 — Оптимізація',items:['Замінили текстовий прапорець у Сапері на намальований елемент (без виділення для копіювання на ПК та телефоні).','Покращили сенсорне керування: двома пальцями тепер можна і масштабувати, і вільно переміщувати поле в усі боки.','Заблокували випадкові натискання по клітинках під час масштабування двома пальцями та одразу після нього.','Оптимізували автопідгонку поля Судоку та Сапера (зокрема режиму «Любитель» 16×16) на телефонах, щоб усе поле поміщалося на екрані, і розширили мінімальний масштаб зменшення.']},
   {ver:'v3.7 — Фініш',items:['Перевірили та оновили складність бота в Шашках: рівень 1 (випадкові ходи), рівень 2 (жадібний пошук на 1 хід), рівень 3 (minimax глибина 2), рівень 4 (minimax глибина 4, на 10×10 — глибина 3).','Добавили тематичний фон із дрібних іконок за межами ігрового поля у кожній грі (Сапер, Судоку, Шашки) з автоматичною зміною кольору під чорну, сіру та білу теми.','Покращили адаптивність кнопок для смартфонів, планшетів та комп’ютерів, щоб усі елементи зручно влазили в екран. Повернули прапорець у Сапері на ПК (довге затискання ЛКМ, ПКМ або Ctrl/Alt+клік) та збільшили тематичні іконки всіх ігор на фоні головного меню.']},
   {ver:'v3.6',items:['Добавили кнопку «Оглянути поле» у вікні після виграшу чи програшу в Сапері та Судоку.','Зменшили вікно завершення гри (компактніші відступи, шрифти та ширина).']},
   {ver:'v3.5 — Minimalism',items:['Перемалювали дошку та фігурки Шашок для чіткого контрасту (тепла дерев’яна дошка, виразні ободки у білих і чорних шашок).','Покращили видимість клітинок у Сапері (чіткіше розділення закритих і відкритих зон).','Зробили музику в головному меню та в Сапері повільнішою, м’якшою та мелодійнішою; у Судоку залишили без змін.']},
@@ -819,7 +862,7 @@ const CHANGELOG=[
   {ver:'v20',items:['Вставили базову структуру PWA та опис версій.']}
 ];
 function renderAbout(){$('#aboutList').innerHTML=CHANGELOG.map(e=>`<div class="about-card"><h2>${e.ver}</h2><ul>${e.items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`).join('')}
-$('#expJson')?.addEventListener('click',()=>{const b=new Blob([JSON.stringify({ver:'lg-v3.7-finish',cfg,MG,SG,CG,STATS},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='logic-games-v3.7-finish.json';a.click()});
+$('#expJson')?.addEventListener('click',()=>{const b=new Blob([JSON.stringify({ver:'lg-v3.8-opt',cfg,MG,SG,CG,STATS},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='logic-games-v3.8-opt.json';a.click()});
 $('#rstStats')?.addEventListener('click',()=>askConfirm('Скинути статистику?','Скинути',()=>{STATS=normalizeStats(null);sv('lg.stats',STATS);renderStats()}));
 
 

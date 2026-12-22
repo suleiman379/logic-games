@@ -1,4 +1,4 @@
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 :root{
   --bg:#000000;--panel:#09090a;--panel-2:#121214;--fg:#fafafa;
   --cl:#18181b;--op:#050506;--hi:#27272a;--lo:#000000;
@@ -135,7 +135,9 @@ header,.lv-row,.subbar{
   overflow:hidden;position:relative;
   border:1.5px solid var(--bd);border-radius:12px;
   background:var(--stage-bg);touch-action:none;
+  display:flex;
 }
+.wrap .stage{flex:1;min-width:0;min-height:0}
 .wrap.pan-active,.wrap.pan-active .board,.wrap.pan-active #mCanvas{cursor:grabbing!important}
 .wrap.pan-active .pan-hand-badge{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .pan-hand-badge{
@@ -194,6 +196,25 @@ header,.lv-row,.subbar{
 #mBoard .c{background:linear-gradient(155deg,var(--m-closed-hi) 0%,var(--m-closed-mid) 72%,var(--m-closed-lo) 100%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 1px rgba(255,255,255,.22),inset 0 -2px 2px rgba(0,0,0,.32)}
 [data-theme=white] #mBoard .c{border-color:#94a3b8}
 #mBoard .o{background:var(--m-open-bg);border:1px solid rgba(128,128,128,.22);box-shadow:inset 0 1px 2px rgba(0,0,0,.22)}
+
+/* Намальований прапорець у Сапері (не текст, не виділяється для копіювання) */
+.m-flag{
+  position:relative;width:62%;height:68%;pointer-events:none;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.55));
+}
+.m-flag::before{
+  content:'';position:absolute;left:22%;top:12%;width:13%;height:78%;
+  border-radius:2px;background:var(--fg);
+}
+.m-flag::after{
+  content:'';position:absolute;left:35%;top:14%;width:54%;height:42%;
+  background:#ef4444;border:1px solid rgba(0,0,0,.35);
+  clip-path:polygon(0 0,100% 24%,100% 76%,0 100%);
+  border-radius:0 2px 2px 0;
+}
+.m-flag.wrong::after{background:#f97316}
+.m-flag.wrong::before{background:#fecaca}
+
 #mBoard .mine{background:radial-gradient(circle at 35% 35%,#f87171,#991b1b 75%,#450a0a);color:#fff;border-color:#fca5a5}
 
 /* Судоку */
@@ -242,7 +263,9 @@ select,input[type=range]{display:block;width:100%;margin-top:.28rem}
 .modal-actions{display:flex;gap:.5rem;justify-content:center;margin-top:.8rem;flex-wrap:wrap}
 
 @media (max-width:600px){
-  :root{--cell:34px;--ui:12.5px}
+  :root{--cell:32px;--ui:12.5px}
+  #sBoard{padding:5px}
+  #pad button{padding:.42rem .14rem;font-size:.9rem}
   header,.lv-row,.subbar{gap:.24rem;margin-bottom:.26rem}
   .hud-pill{flex:1 1 6.5rem;font-size:.74rem;padding:.22rem .4rem}
   button{padding:calc(.26rem * var(--btn)) calc(.4rem * var(--btn));font-size:calc(.74rem * var(--btn))}
