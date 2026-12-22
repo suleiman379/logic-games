@@ -1,0 +1,1 @@
+Logic Games is a lightweight, ad-free PWA featuring Minesweeper, Sudoku, and Checkers (8×8 and 10×10 with 4 AI levels). Play offline, customize themes and controls, zoom freely, and enjoy built-in 32-bit audio—simple, fast, and zero ads.
