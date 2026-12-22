@@ -58,7 +58,7 @@ body{
 
 /* Фонові фігурки з Сапера, Судоку та Шашок */
 .bg-pieces{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.bg-p{position:absolute;width:clamp(44px,7vw,92px);height:clamp(44px,7vw,92px);opacity:.08;transform:rotate(var(--r,0deg))}
+.bg-p{position:absolute;width:var(--sz,clamp(78px,12vw,150px));height:var(--sz,clamp(78px,12vw,150px));opacity:var(--op,.10);transform:rotate(var(--r,0deg));filter:drop-shadow(0 4px 12px rgba(0,0,0,.18))}
 .bg-p svg{width:100%;height:100%;display:block}
 .bg-p.p-mine{color:#eab308}
 .bg-p.p-sud{color:#3b82f6}

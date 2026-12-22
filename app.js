@@ -514,7 +514,40 @@ function mDraw(){
   mark($('#mLv'),M.lv);
   if((M.go||M.w)&&!mInspect){$('#mOverStats').innerHTML=buildOverStatsHtml('mines');$('#mOver').hidden=false}
 }
-$('#mBoard').addEventListener('pointerup',e=>{if(e.button===2||!allowedPointer(e))return;const t=e.target.closest('[data-i]');if(t)mAct(+t.dataset.i,false)});
+let mHoldTimer=null,mHoldIdx=-1,mHoldTriggered=false,mHoldStartX=0,mHoldStartY=0;
+function mClearHold(){clearTimeout(mHoldTimer);mHoldTimer=null;mHoldIdx=-1}
+$('#mBoard').addEventListener('pointerdown',e=>{
+  if(!allowedPointer(e))return;
+  const t=e.target.closest('[data-i]');if(!t||!M||M.go||M.w)return;
+  const idx=+t.dataset.i;
+  if(e.button===2){
+    e.preventDefault();mHoldTriggered=true;mAct(idx,true);return;
+  }
+  if(e.button!==0)return;
+  mHoldTriggered=false;mHoldIdx=idx;mHoldStartX=e.clientX;mHoldStartY=e.clientY;
+  clearTimeout(mHoldTimer);
+  mHoldTimer=setTimeout(()=>{
+    if(mHoldIdx===idx&&!M.go&&!M.w&&M.st[idx]!==1){
+      mHoldTriggered=true;
+      if(cfg.vib&&navigator.vibrate)try{navigator.vibrate(25)}catch(err){}
+      mAct(idx,true);
+    }
+  },420);
+});
+$('#mBoard').addEventListener('pointermove',e=>{
+  if(mHoldTimer&&Math.hypot(e.clientX-mHoldStartX,e.clientY-mHoldStartY)>10)mClearHold();
+});
+$('#mBoard').addEventListener('pointerup',e=>{
+  if(e.button===2||!allowedPointer(e)){mClearHold();return}
+  const t=e.target.closest('[data-i]');
+  const wasLong=mHoldTriggered;
+  mClearHold();
+  if(!t||wasLong)return;
+  const flagMod=!!(e.ctrlKey||e.metaKey||e.altKey);
+  mAct(+t.dataset.i,flagMod);
+});
+$('#mBoard').addEventListener('pointercancel',mClearHold);
+$('#mBoard').addEventListener('pointerleave',mClearHold);
 $('#mMode').onclick=()=>{cfg.fm=!cfg.fm;sfx.click();mDraw()};
 $('#mNew').onclick=()=>askConfirm('Оновити поле?','Оновити',()=>mNew(M.lv));
 $('#mInspectBtn').onclick=()=>{sfx.click();mInspect=true;$('#mOver').hidden=true;centerBoard('mines',false)};
@@ -773,7 +806,7 @@ window.addEventListener('keydown',e=>{
 
 // Про версію (від v20)
 const CHANGELOG=[
-  {ver:'v3.7 — Фініш',items:['Перевірили та оновили складність бота в Шашках: рівень 1 (випадкові ходи), рівень 2 (жадібний пошук на 1 хід), рівень 3 (minimax глибина 2), рівень 4 (minimax глибина 4, на 10×10 — глибина 3).','Добавили тематичний фон із дрібних іконок за межами ігрового поля у кожній грі (Сапер, Судоку, Шашки) з автоматичною зміною кольору під чорну, сіру та білу теми.','Покращили адаптивність кнопок для смартфонів, планшетів та комп’ютерів, щоб усі елементи зручно влазили в екран.']},
+  {ver:'v3.7 — Фініш',items:['Перевірили та оновили складність бота в Шашках: рівень 1 (випадкові ходи), рівень 2 (жадібний пошук на 1 хід), рівень 3 (minimax глибина 2), рівень 4 (minimax глибина 4, на 10×10 — глибина 3).','Добавили тематичний фон із дрібних іконок за межами ігрового поля у кожній грі (Сапер, Судоку, Шашки) з автоматичною зміною кольору під чорну, сіру та білу теми.','Покращили адаптивність кнопок для смартфонів, планшетів та комп’ютерів, щоб усі елементи зручно влазили в екран. Повернули прапорець у Сапері на ПК (довге затискання ЛКМ, ПКМ або Ctrl/Alt+клік) та збільшили тематичні іконки всіх ігор на фоні головного меню.']},
   {ver:'v3.6',items:['Добавили кнопку «Оглянути поле» у вікні після виграшу чи програшу в Сапері та Судоку.','Зменшили вікно завершення гри (компактніші відступи, шрифти та ширина).']},
   {ver:'v3.5 — Minimalism',items:['Перемалювали дошку та фігурки Шашок для чіткого контрасту (тепла дерев’яна дошка, виразні ободки у білих і чорних шашок).','Покращили видимість клітинок у Сапері (чіткіше розділення закритих і відкритих зон).','Зробили музику в головному меню та в Сапері повільнішою, м’якшою та мелодійнішою; у Судоку залишили без змін.']},
   {ver:'v3.4 — 32-bit Music Style',items:['Переробили музику під 32-bit багатоголосий синтез (64-крокові фрази, модуляції, арпеджіо, фільтр та індивідуальні повороти для меню, Сапера, Судоку й Шашок).','Розширили статистику (загальний час у грі, перемоги, невдачі, вінрейт, серії, рекорди, дії/помилки/взяття) та додали блок статистики цієї гри у фінальне меню Сапера, Судоку й Шашок.']},
