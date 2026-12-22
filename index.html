@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+  <title>Logic Games — v3.7 Фініш</title>
+</head>
+<body>
+  <svg id="svgDefs" class="svg-sprite" aria-hidden="true">
+    <defs>
+      <g id="ico-mines">
+        <circle cx="12" cy="13" r="6.5" fill="currentColor" opacity=".92"/>
+        <path d="M12 3v3M12 20v3M3 13h3M18 13h3M5.6 6.6l2.1 2.1M16.3 17.3l2.1 2.1M18.4 6.6l-2.1 2.1M7.7 17.3l-2.1 2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="9.8" cy="10.8" r="1.7" fill="#fff" opacity=".8"/>
+      </g>
+      <g id="ico-sudoku">
+        <rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17" stroke="currentColor" stroke-width="1.7"/>
+      </g>
+      <g id="ico-checkers">
+        <circle cx="12" cy="13.5" r="6.8" fill="currentColor" opacity=".25" stroke="currentColor" stroke-width="2"/>
+        <ellipse cx="12" cy="11.5" rx="6.8" ry="4.5" fill="currentColor" opacity=".85"/>
+        <path d="M8.5 11.2h7" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+      </g>
+      <g id="ico-stats">
+        <rect x="4" y="12" width="4" height="8" rx="1.2" fill="currentColor"/>
+        <rect x="10" y="7" width="4" height="13" rx="1.2" fill="currentColor"/>
+        <rect x="16" y="4" width="4" height="16" rx="1.2" fill="currentColor"/>
+      </g>
+      <g id="ico-help">
+        <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.8-2.4 2.2-2.4 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="12" cy="17.5" r="1.2" fill="currentColor"/>
+      </g>
+      <g id="ico-cfg">
+        <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M12 3v2.3M12 18.7V21M3 12h2.3M18.7 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <g id="ico-about">
+        <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M12 10.5v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="12" cy="7.3" r="1.2" fill="currentColor"/>
+      </g>
+      <g id="ico-menu">
+        <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </g>
+      <g id="ico-undo">
+        <path d="M9 7L4.5 11.5 9 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M5 11.5h8.5a5.5 5.5 0 1 1 0 11H12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </g>
+      <g id="ico-refresh">
+        <path d="M20 12a8 8 0 1 1-2.3-5.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M20 4.5v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="ico-flag">
+        <path d="M6 20V4m0 0h11l-2.3 3.5L17 11H6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="ico-notes">
+        <path d="M5 19l1.2-4.2L16.8 4.2a1.7 1.7 0 0 1 2.4 2.4L8.6 17.2 5 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      </g>
+      <g id="ico-rules">
+        <path d="M6 4.5h12v15H6zM9.5 9h5M9.5 13h5M9.5 17h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <g id="ico-zoom-in">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M11 8v6M8 11h6M16.2 16.2L20.5 20.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </g>
+      <g id="ico-zoom-out">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M8 11h6M16.2 16.2L20.5 20.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </g>
+      <g id="ico-reset">
+        <path d="M12 5a7 7 0 1 0 6.6 4.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M19 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="ico-side">
+        <circle cx="9.5" cy="12" r="5" fill="currentColor" opacity=".85"/>
+        <circle cx="14.5" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/>
+      </g>
+      <g id="ico-music">
+        <path d="M7 15V5.2l8-1.8v9.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="5.2" cy="15" r="2.3" fill="currentColor"/>
+        <circle cx="13.2" cy="13.2" r="2.3" fill="currentColor"/>
+      </g>
+      <g id="ico-stylus">
+        <path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M13.5 7.5l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </g>
+    </defs>
+  </svg>
+
+  <div class="bg-pieces" aria-hidden="true">
+    <span class="bg-p p-mine" style="left:6%;top:12%;--r:-14deg"><svg viewBox="0 0 24 24"><use href="#ico-mines"/></svg></span>
+    <span class="bg-p p-sud" style="left:82%;top:16%;--r:18deg"><svg viewBox="0 0 24 24"><use href="#ico-sudoku"/></svg></span>
+    <span class="bg-p p-chk" style="left:14%;top:74%;--r:12deg"><svg viewBox="0 0 24 24"><use href="#ico-checkers"/></svg></span>
+    <span class="bg-p p-mine" style="left:88%;top:72%;--r:-22deg"><svg viewBox="0 0 24 24"><use href="#ico-mines"/></svg></span>
+    <span class="bg-p p-sud" style="left:48%;top:8%;--r:8deg"><svg viewBox="0 0 24 24"><use href="#ico-sudoku"/></svg></span>
+    <span class="bg-p p-chk" style="left:54%;top:86%;--r:-10deg"><svg viewBox="0 0 24 24"><use href="#ico-checkers"/></svg></span>
+  </div>
+
+  <section id="menu" class="scr menu-scr">
+    <div class="menu-top-bar">
+      <button type="button" id="menuMusicBtn" class="music-note-btn icon-only-btn tone-amber" data-music-btn aria-pressed="true" aria-label="Музика меню (32-bit)" title="Музика меню (32-bit)">
+        <svg class="ico" viewBox="0 0 24 24"><use href="#ico-music"/></svg>
+        <svg class="note-slash" viewBox="0 0 24 24"><line x1="4" y1="20" x2="20" y2="4" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="title-3d-wrap">
+      <h1 class="title-3d" aria-label="Logic Games">
+        <span class="t-mines">LO</span><span class="t-sudoku">GI</span><span class="t-checkers">C</span>
+        <span class="t-sudoku">GA</span><span class="t-checkers">ME</span><span class="t-mines">S</span>
+      </h1>
+      <div class="version-sub">v3.7 · Фініш</div>
+    </div>
+
+    <nav class="menu-stack" aria-label="Головне меню">
+      <button type="button" data-go="mines" class="menu-btn tone-amber">
+        <span class="menu-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-mines"/></svg></span>
+        <span class="menu-label">Сапер</span>
+        <span class="menu-chev">›</span>
+      </button>
+      <button type="button" data-go="sudoku" class="menu-btn tone-blue">
+        <span class="menu-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-sudoku"/></svg></span>
+        <span class="menu-label">Судоку</span>
+        <span class="menu-chev">›</span>
+      </button>
+      <button type="button" data-go="checkers" class="menu-btn tone-green">
+        <span class="menu-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-checkers"/></svg></span>
+        <span class="menu-label">Шашки</span>
+        <span class="menu-chev">›</span>
+      </button>
+      <button type="button" data-go="stats" class="menu-btn tone-purple">
+        <span class="menu-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-stats"/></svg></span>
+        <span class="menu-label">Статистика</span>
+        <span class="menu-chev">›</span>
+      </button>
+      <button type="button" data-go="help" class="menu-btn tone-teal">
+        <span class="menu-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-help"/></svg></span>
+        <span class="menu-label">Як грати</span>
+        <span class="menu-chev">›</span>
+      </button>
+      <button type="button" data-go="cfg" class="menu-btn tone-slate">
+        <span class="menu-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-cfg"/></svg></span>
+        <span class="menu-label">Налаштування</span>
+        <span class="menu-chev">›</span>
+      </button>
+      <button type="button" data-go="about" class="menu-btn tone-rose">
+        <span class="menu-ico"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-about"/></svg></span>
+        <span class="menu-label">Про версію</span>
+        <span class="menu-chev">›</span>
+      </button>
+    </nav>
+  </section>
+
+  <section id="mines" class="scr game" hidden>
+    <header>
+      <button type="button" data-go="menu" class="btn-ico tone-slate"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-menu"/></svg><span>Меню</span></button>
+      <span id="mInfo" class="hud-pill">Міни: 0 · 00:00</span>
+      <button type="button" id="mMode" class="btn-ico tone-amber"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-flag"/></svg><span>Клік</span></button>
+      <button type="button" id="mNew" class="icon-only-btn tone-green" aria-label="Нова гра"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-refresh"/></svg></button>
+    </header>
+    <div class="lv-row">
+      <div class="lv" id="mLv"></div>
+      <button type="button" class="music-note-btn icon-only-btn tone-amber" data-music-btn aria-pressed="true" aria-label="Музика Сапера">
+        <svg class="ico" viewBox="0 0 24 24"><use href="#ico-music"/></svg>
+        <svg class="note-slash" viewBox="0 0 24 24"><line x1="4" y1="20" x2="20" y2="4" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="subbar">
+      <button type="button" id="mInputBtn" class="btn-ico tone-blue"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-stylus"/></svg><span>Ввід: Усе</span></button>
+      <button type="button" id="mRulesBtn" class="btn-ico tone-teal"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-rules"/></svg><span>Правила</span></button>
+      <div class="zoom-group">
+        <button type="button" data-zoom="mines" data-dir="out" class="icon-only-btn tone-slate" aria-label="Зменшити"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-zoom-out"/></svg></button>
+        <span id="mZoomHud" class="zoom-val">100%</span>
+        <button type="button" data-zoom="mines" data-dir="in" class="icon-only-btn tone-slate" aria-label="Збільшити"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-zoom-in"/></svg></button>
+        <button type="button" data-zoom="mines" data-dir="reset" class="icon-only-btn tone-slate" aria-label="Скинути масштаб"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-reset"/></svg></button>
+      </div>
+    </div>
+    <div id="mProPanel" class="rules-panel" hidden></div>
+    <div id="mRulesPanel" class="rules-panel" hidden></div>
+    <div class="wrap wrap-mines" data-game="mines">
+      <div class="wrap-bg" data-bg="mines" aria-hidden="true"></div>
+      <div class="stage">
+        <div id="mBoard" class="board"></div>
+        <canvas id="mCanvas" hidden></canvas>
+      </div>
+      <div class="pan-hand-badge" aria-hidden="true">✋</div>
+      <div id="mOver" class="game-over-overlay" hidden>
+        <div class="game-over-card">
+          <h2 id="mOverTitle">Кінець гри</h2>
+          <p id="mOverSub"></p>
+          <div id="mOverStats" class="over-stats-box"></div>
+          <div class="game-over-actions">
+            <button type="button" id="mInspectBtn" class="tone-blue">Оглянути поле</button>
+            <button type="button" id="mRetryBtn" class="tone-green">Почати заново</button>
+            <button type="button" data-go="menu" class="tone-slate">Меню</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sudoku" class="scr game" hidden>
+    <header>
+      <button type="button" data-go="menu" class="btn-ico tone-slate"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-menu"/></svg><span>Меню</span></button>
+      <span id="sInfo" class="hud-pill">Помилки: 0/7 · 00:00</span>
+      <button type="button" id="sUndo" class="icon-only-btn tone-purple" aria-label="Скасувати хід"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-undo"/></svg></button>
+      <button type="button" id="sNt" class="btn-ico tone-blue"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-notes"/></svg><span>Нотатки</span></button>
+      <button type="button" id="sNew" class="icon-only-btn tone-green" aria-label="Нова гра"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-refresh"/></svg></button>
+    </header>
+    <div class="lv-row">
+      <div class="lv" id="sLv"></div>
+      <button type="button" class="music-note-btn icon-only-btn tone-blue" data-music-btn aria-pressed="true" aria-label="Музика Судоку">
+        <svg class="ico" viewBox="0 0 24 24"><use href="#ico-music"/></svg>
+        <svg class="note-slash" viewBox="0 0 24 24"><line x1="4" y1="20" x2="20" y2="4" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="subbar">
+      <button type="button" id="sInputBtn" class="btn-ico tone-blue"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-stylus"/></svg><span>Ввід: Усе</span></button>
+      <button type="button" id="sRulesBtn" class="btn-ico tone-teal"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-rules"/></svg><span>Правила</span></button>
+      <div class="zoom-group">
+        <button type="button" data-zoom="sudoku" data-dir="out" class="icon-only-btn tone-slate" aria-label="Зменшити"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-zoom-out"/></svg></button>
+        <span id="sZoomHud" class="zoom-val">100%</span>
+        <button type="button" data-zoom="sudoku" data-dir="in" class="icon-only-btn tone-slate" aria-label="Збільшити"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-zoom-in"/></svg></button>
+        <button type="button" data-zoom="sudoku" data-dir="reset" class="icon-only-btn tone-slate" aria-label="Скинути масштаб"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-reset"/></svg></button>
+      </div>
+    </div>
+    <div id="sRulesPanel" class="rules-panel" hidden></div>
+    <div class="wrap wrap-sudoku" data-game="sudoku">
+      <div class="wrap-bg" data-bg="sudoku" aria-hidden="true"></div>
+      <div class="stage">
+        <div id="sBoard" class="board"></div>
+      </div>
+      <div class="pan-hand-badge" aria-hidden="true">✋</div>
+      <div id="sOver" class="game-over-overlay" hidden>
+        <div class="game-over-card">
+          <h2 id="sOverTitle">Кінець гри</h2>
+          <p id="sOverSub"></p>
+          <div id="sOverStats" class="over-stats-box"></div>
+          <div class="game-over-actions">
+            <button type="button" id="sInspectBtn" class="tone-blue">Оглянути поле</button>
+            <button type="button" id="sRetryBtn" class="tone-green">Почати заново</button>
+            <button type="button" data-go="menu" class="tone-slate">Меню</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="pad"></div>
+  </section>
+
+  <section id="checkers" class="scr game" hidden>
+    <header>
+      <button type="button" data-go="menu" class="btn-ico tone-slate"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-menu"/></svg><span>Меню</span></button>
+      <span id="cInfo" class="hud-pill">Хід білих · 00:00</span>
+      <button type="button" id="cUndo" class="icon-only-btn tone-purple" aria-label="Скасувати хід"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-undo"/></svg></button>
+      <button type="button" id="cNew" class="icon-only-btn tone-green" aria-label="Нова гра"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-refresh"/></svg></button>
+    </header>
+    <div class="lv-row">
+      <div class="lv c-size-bar" id="cSize">
+        <button type="button" data-sz="8" class="on tone-green">8×8</button>
+        <button type="button" data-sz="10" class="tone-green">10×10</button>
+      </div>
+      <div class="lv" id="cLv"></div>
+      <button type="button" class="music-note-btn icon-only-btn tone-green" data-music-btn aria-pressed="true" aria-label="Музика Шашок">
+        <svg class="ico" viewBox="0 0 24 24"><use href="#ico-music"/></svg>
+        <svg class="note-slash" viewBox="0 0 24 24"><line x1="4" y1="20" x2="20" y2="4" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="subbar">
+      <button type="button" id="cSideBtn" class="btn-ico tone-amber"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-side"/></svg><span>Сторона: Білі</span></button>
+      <button type="button" id="cRulesBtn" class="btn-ico tone-teal"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-rules"/></svg><span>Правила</span></button>
+      <div class="zoom-group">
+        <button type="button" data-zoom="checkers" data-dir="out" class="icon-only-btn tone-slate" aria-label="Зменшити"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-zoom-out"/></svg></button>
+        <span id="cZoomHud" class="zoom-val">100%</span>
+        <button type="button" data-zoom="checkers" data-dir="in" class="icon-only-btn tone-slate" aria-label="Збільшити"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-zoom-in"/></svg></button>
+        <button type="button" data-zoom="checkers" data-dir="reset" class="icon-only-btn tone-slate" aria-label="Скинути масштаб"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-reset"/></svg></button>
+      </div>
+    </div>
+    <div id="cRulesPanel" class="rules-panel" hidden></div>
+    <div class="wrap wrap-checkers" data-game="checkers">
+      <div class="wrap-bg" data-bg="checkers" aria-hidden="true"></div>
+      <div class="stage">
+        <div id="cBoard" class="board"></div>
+      </div>
+      <div class="pan-hand-badge" aria-hidden="true">✋</div>
+      <div id="cOver" class="game-over-overlay" hidden>
+        <div class="game-over-card">
+          <h2 id="cOverTitle">Кінець гри</h2>
+          <p id="cOverSub"></p>
+          <div id="cOverStats" class="over-stats-box"></div>
+          <div class="game-over-actions">
+            <button type="button" id="cRetryBtn" class="tone-green">Почати заново</button>
+            <button type="button" data-go="menu" class="tone-slate">Меню</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stats" class="scr" hidden>
+    <header>
+      <button type="button" data-go="menu" class="btn-ico tone-slate"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-menu"/></svg><span>Меню</span></button>
+      <span class="hud-pill">Статистика</span>
+    </header>
+    <div class="help-card">
+      <h2>Загальна та детальна статистика</h2>
+      <div id="statsBody"></div>
+      <div class="actions-row">
+        <button type="button" id="expJson" class="tone-blue">Експорт JSON</button>
+        <button type="button" id="impJson" class="tone-teal">Імпорт JSON</button>
+        <button type="button" id="rstStats" class="danger">Скинути статистику</button>
+        <input type="file" id="impFile" accept="application/json" hidden>
+      </div>
+    </div>
+  </section>
+
+  <section id="cfg" class="scr" hidden>
+    <header>
+      <button type="button" data-go="menu" class="btn-ico tone-slate"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-menu"/></svg><span>Меню</span></button>
+      <span class="hud-pill">Налаштування</span>
+    </header>
+    <div class="cfg-card">
+      <label>Тема
+        <select id="cTheme">
+          <option value="black">Чорна</option>
+          <option value="gray">Сіра</option>
+          <option value="white">Біла</option>
+        </select>
+      </label>
+      <label>Розмір клітинки <input type="range" id="cCell" min="32" max="76" step="2"></label>
+      <label>Розмір кнопок <input type="range" id="cBtn" min="75" max="125" step="5"></label>
+      <label class="chk-row"><input type="checkbox" id="cVib"> Вібрація</label>
+      <label class="chk-row"><input type="checkbox" id="cSnd"> Звук</label>
+      <label id="volWrap">Гучність <input type="range" id="cVol" min="1" max="10" step="1"></label>
+      <label class="chk-row"><input type="checkbox" id="cHl"> Підсвітка рядка/блоку</label>
+      <label class="chk-row"><input type="checkbox" id="cDup"> Підсвітка конфліктів</label>
+    </div>
+  </section>
+
+  <section id="help" class="scr" hidden>
+    <header>
+      <button type="button" data-go="menu" class="btn-ico tone-slate"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-menu"/></svg><span>Меню</span></button>
+      <span class="hud-pill">Як грати</span>
+    </header>
+    <div class="help-card">
+      <h2><svg class="ico" viewBox="0 0 24 24"><use href="#ico-mines"/></svg> Сапер</h2>
+      <ul>
+        <li>Перший клік безпечний; Ввід: Усе / Палець / Стилус.</li>
+        <li>Довгий дотик або ПКМ ставить прапорець; на ПК затиснута ПКМ вмикає руку ✋ для переміщення поля.</li>
+      </ul>
+    </div>
+    <div class="help-card">
+      <h2><svg class="ico" viewBox="0 0 24 24"><use href="#ico-sudoku"/></svg> Судоку</h2>
+      <ul>
+        <li>Заповнюйте сітку 9×9 цифрами 1–9; Ввід: Усе / Палець / Стилус.</li>
+        <li>Клавіатура: стрілки, 1–9, Backspace/0, N — нотатки, Ctrl+Z — відміна.</li>
+      </ul>
+    </div>
+    <div class="help-card">
+      <h2><svg class="ico" viewBox="0 0 24 24"><use href="#ico-checkers"/></svg> Шашки</h2>
+      <ul>
+        <li>Дошки 8×8 та 10×10 з 4 рівнями бота, вибором сторони (Білі/Чорні) та обов'язковим взяттям.</li>
+        <li>На сенсорних екранах — щипок двома пальцями для масштабування; на ПК — затиснута ПКМ для переміщення поля.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="about" class="scr" hidden>
+    <header>
+      <button type="button" data-go="menu" class="btn-ico tone-slate"><svg class="ico" viewBox="0 0 24 24"><use href="#ico-menu"/></svg><span>Меню</span></button>
+      <span class="hud-pill">Про версію</span>
+    </header>
+    <div id="aboutList"></div>
+  </section>
+
+  <div id="modal" class="modal-backdrop" hidden>
+    <div class="modal-box">
+      <h2 id="modalTitle">Підтвердження</h2>
+      <p>Дія незворотна.</p>
+      <div class="modal-actions">
+        <button type="button" id="modalCancel" class="tone-slate">Скасувати</button>
+        <button type="button" id="modalOk" class="danger">Підтвердити</button>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
